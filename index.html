@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ぴよボード">
+<meta name="theme-color" content="#11151d">
+<meta name="referrer" content="no-referrer">
+<title>ぴよログ ボード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+/* Layout: 夜の常時表示向け。上段=時計と経過時間タイル、中段=今日の合計、下段=タイムラインと直近の記録 */
+:root {
+  --bg: #11151d; --panel: #1a2030; --line: #2a3246; --fg: #ece8dc; --muted: #8e95a6;
+  --accent: #f2c14e;
+  --feed: #eba15a; --sleep: #7f95e0; --pee: #62b9cc; --poop: #b8915e; --other: #a58fc9;
+  --ok: #7cc49a; --warn: #f0b24a; --crit: #ef6f61;
+  --display: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+  --body: "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", system-ui, sans-serif;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #f6f4ee; --panel: #ffffff; --line: #e2ddd0; --fg: #2a2b31; --muted: #747886;
+  --accent: #c98a0c; --feed: #c66f1f; --sleep: #4d63b8; --pee: #2b8aa0; --poop: #8a6236; --other: #7a5fa8;
+  --ok: #2f8a57; --warn: #b9780b; --crit: #c8402f; color-scheme: light; }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px;
+  -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+.wrap { min-height: 100%; display: grid; gap: 18px; align-content: start;
+  padding-top: max(18px, env(safe-area-inset-top, 0px)); padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  max-width: 1400px; margin: 0 auto; transition: transform 2s ease; }
+.num { font-variant-numeric: tabular-nums; }
+
+header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.clock { font-family: var(--display); font-weight: 700; font-size: clamp(56px, 9vw, 104px); line-height: .9; }
+.date { color: var(--muted); font-size: 17px; margin-top: 8px; }
+.hdr-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+button { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); color: #1b1606; border-color: transparent; font-weight: 700; }
+button:disabled { opacity: .5; }
+.sync { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.sync .led { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.sync .led.ok { background: var(--ok); } .sync .led.warn { background: var(--warn); } .sync .led.crit { background: var(--crit); }
+.banner { background: color-mix(in srgb, var(--accent) 16%, var(--panel)); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 12px; padding: 10px 14px; font-size: 14px; line-height: 1.6; }
+.banner.err { background: color-mix(in srgb, var(--crit) 14%, var(--panel)); border-color: color-mix(in srgb, var(--crit) 45%, transparent); }
+
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px 18px 22px; display: grid; gap: 6px; align-content: start; position: relative; overflow: hidden; }
+.tile::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--c, var(--muted)); }
+.tile .lbl { font-size: 14px; color: var(--muted); letter-spacing: .04em; display: flex; justify-content: space-between; gap: 8px; }
+.tile .big { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 4.2vw, 50px); line-height: 1.05; }
+.tile .big small { font-size: .45em; font-weight: 500; margin-left: 2px; color: var(--muted); }
+.tile .sub { font-size: 14px; color: var(--muted); min-height: 1.4em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pill { font-size: 12px; border-radius: 999px; padding: 2px 9px; font-weight: 700; color: var(--bg); background: var(--ok); white-space: nowrap; }
+.pill.warn { background: var(--warn); } .pill.crit { background: var(--crit); } .pill.none { background: var(--line); color: var(--muted); }
+
+.totals { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; }
+.tot { padding: 12px 16px; border-left: 1px solid var(--line); display: grid; gap: 2px; }
+.tot:first-child { border-left: 0; }
+.tot .lbl { font-size: 13px; color: var(--muted); }
+.tot .v { font-family: var(--display); font-size: 26px; font-weight: 700; }
+.tot .v small { font-size: 14px; color: var(--muted); font-weight: 500; margin-left: 2px; }
+.sec-title { font-size: 14px; color: var(--muted); letter-spacing: .06em; margin: 0 0 8px; font-weight: 500; }
+
+.bottom { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; min-width: 0; }
+.tl-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 10px; margin-top: 10px; }
+.tl-day { font-size: 13px; color: var(--muted); }
+.track { position: relative; height: 44px; border-radius: 10px; background: color-mix(in srgb, var(--line) 45%, transparent); overflow: hidden; }
+.track .nodata { position: absolute; top: 0; bottom: 0; left: 0; background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--line) 70%, transparent) 6px 8px); }
+.track .night { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--sleep) 8%, transparent); }
+.track .sl { position: absolute; top: 6px; bottom: 6px; background: color-mix(in srgb, var(--sleep) 70%, transparent); border-radius: 6px; }
+.track .mk { position: absolute; width: 3px; border-radius: 2px; transform: translateX(-1px); }
+.track .mk.feed { top: 3px; height: 16px; background: var(--feed); }
+.track .mk.pee { bottom: 3px; height: 10px; background: var(--pee); }
+.track .mk.poop { bottom: 3px; height: 10px; background: var(--poop); width: 5px; }
+.track .now { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); }
+.axis { position: relative; height: 18px; margin-left: 54px; font-size: 11px; color: var(--muted); }
+.axis span { position: absolute; transform: translateX(-50%); top: 2px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 10px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+.recent { list-style: none; margin: 0; padding: 0; display: grid; max-height: 300px; overflow-y: auto; }
+.recent li { display: grid; grid-template-columns: 48px 10px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 2px; border-bottom: 1px solid var(--line); }
+.recent li:last-child { border-bottom: 0; }
+.recent .t { color: var(--muted); }
+.recent .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.recent .d { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent .ago { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.empty { color: var(--muted); font-size: 14px; padding: 8px 0; display: block !important; }
+
+.sheet { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: grid; place-items: center; z-index: 20;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.sheet[hidden] { display: none; }
+.sheet .box { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 20px; width: min(640px, 100%); display: grid; gap: 12px; max-height: 100%; overflow: auto; }
+.sheet h2 { font-family: var(--display); margin: 0; font-size: 22px; }
+.sheet ol { margin: 0; padding-left: 1.3em; color: var(--muted); line-height: 1.7; font-size: 14px; }
+.sheet .note { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 0; }
+input[type=url] { width: 100%; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; font: 14px ui-monospace, Menlo, monospace; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+.msg { font-size: 14px; color: var(--muted); margin-right: auto; }
+.msg.err { color: var(--crit); }
+label.chk { font-size: 14px; display: flex; gap: 8px; align-items: center; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .totals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tot:nth-child(4) { border-left: 0; } .tot:nth-child(n+4) { border-top: 1px solid var(--line); }
+  .bottom { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tot:nth-child(odd) { border-left: 0; } .tot:nth-child(4) { border-left: 1px solid var(--line); } .tot:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .hdr-right { align-items: flex-start; } .tools { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { .wrap { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <header>
+    <div>
+      <div class="clock num" id="clock">--:--</div>
+      <div class="date" id="date"></div>
+    </div>
+    <div class="hdr-right">
+      <div class="tools">
+        <button id="btnTheme" type="button">明るく</button>
+        <button id="btnWake" type="button">画面をつけたままにする</button>
+        <button id="btnSettings" class="primary" type="button">フィードURL</button>
+      </div>
+      <div class="sync"><span class="led" id="led"></span><span id="sync">—</span></div>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" hidden></div>
+
+  <section class="tiles" aria-label="最後の記録からの経過時間">
+    <div class="tile" style="--c: var(--feed)">
+      <div class="lbl"><span>最後の授乳</span><span class="pill none" id="feedPill">—</span></div>
+      <div class="big num" id="feedAgo">—</div>
+      <div class="sub" id="feedSub"></div>
+    </div>
+    <div class="tile" style="--c: var(--sleep)">
+      <div class="lbl"><span id="sleepLbl">ねんね</span><span class="pill none" id="sleepPill">—</span></div>
+      <div class="big num" id="sleepAgo">—</div>
+      <div class="sub" id="sleepSub"></div>
+    </div>
+    <div class="tile" style="--c: var(--pee)">
+      <div class="lbl"><span>最後のおしっこ</span><span class="pill none" id="peePill">—</span></div>
+      <div class="big num" id="peeAgo">—</div>
+      <div class="sub" id="peeSub"></div>
+    </div>
+    <div class="tile" style="--c: var(--poop)">
+      <div class="lbl"><span>最後のうんち</span><span class="pill none" id="poopPill">—</span></div>
+      <div class="big num" id="poopAgo">—</div>
+      <div class="sub" id="poopSub"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec-title">きょう（0時から）</h2>
+    <div class="totals" id="totals"></div>
+  </section>
+
+  <section class="bottom">
+    <div class="card">
+      <h2 class="sec-title">タイムライン</h2>
+      <div id="timeline"></div>
+      <div class="axis" id="axis"></div>
+      <div class="legend">
+        <span><i style="background: var(--sleep)"></i>睡眠</span>
+        <span><i style="background: var(--feed)"></i>授乳・ミルク</span>
+        <span><i style="background: var(--pee)"></i>おしっこ</span>
+        <span><i style="background: var(--poop)"></i>うんち</span>
+        <span><i style="background: var(--accent)"></i>いま</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2 class="sec-title">直近の記録</h2>
+      <ul class="recent" id="recent"></ul>
+    </div>
+  </section>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h2 id="sheetTitle">データフィードURLを設定</h2>
+    <ol>
+      <li>iPhone の ぴよログ（v9.4.0 以降）で「設定 → データフィード → 新しいフィードを作成」</li>
+      <li>子どもと期間を選んで作成し、「フィードURLを表示 → URLをコピー」</li>
+      <li>この欄に貼り付けて「保存」</li>
+    </ol>
+    <input type="url" id="feedUrl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://feed.piyolog.com/v1/feed/24h/…">
+    <p class="note">URL はこの端末のブラウザ内にだけ保存され、ぴよログ以外には送信されません。URL を知っている人は誰でも記録を読めるので、共有しないでください。無料プランは直近24時間、プレミアムは 3d / 7d / 28d も選べます。</p>
+    <div class="row">
+      <span class="msg" id="setMsg"></span>
+      <button type="button" id="btnForget">URLを消す</button>
+      <button type="button" id="btnClose">閉じる</button>
+      <button type="button" class="primary" id="btnSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const MIN = 60000, HOUR = 3600000, DAY = 86400000;
+  const LS_URL = "piyoboard.feedUrl", LS_CACHE = "piyoboard.cache", LS_THEME = "piyoboard.theme";
+  const FEED_RE = /^https:\/\/feed\.piyolog\.com\/v1\/feed\/(24h|3d|7d|28d)\/[^\s?#]+$/;
+  const PERIOD_CACHE = { "24h": 1, "3d": 2, "7d": 5, "28d": 15 }; // 公式のキャッシュ保持（分）
+
+  const ls = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+  };
+
+  /* ---------- 種類の対応表（schema v1） ---------- */
+  const TYPE = {
+    BreastFeeding: ["feed", "母乳"], Formula: ["feed", "ミルク"], ExpressedBreastMilk: ["feed", "搾母乳"],
+    Sleep: ["sleep", "寝る"], WakeUp: ["wake", "起きる"], Pee: ["pee", "おしっこ"], Poop: ["poop", "うんち"],
+    Pumping: ["other", "搾乳"], Drink: ["other", "飲み物"], Temperature: ["other", "体温"], Height: ["other", "身長"],
+    Weight: ["other", "体重"], Head: ["other", "頭囲"], Chest: ["other", "胸囲"], Foot: ["other", "足のサイズ"],
+    Solid: ["other", "離乳食"], Snack: ["other", "おやつ"], Meal: ["other", "ごはん"], Cough: ["other", "せき"],
+    Vomiting: ["other", "吐き戻し"], Rash: ["other", "発疹"], Injury: ["other", "けが"], Bath: ["other", "お風呂"],
+    Medicine: ["other", "くすり"], Hospital: ["other", "病院"], Walking: ["other", "散歩"], Vaccine: ["other", "予防接種"],
+    Teeth: ["other", "歯"], Milestone: ["other", "できた日"], Other: ["other", "その他"], Memo: ["other", "メモ"],
+  };
+  const COLOR = { feed: "var(--feed)", sleep: "var(--sleep)", wake: "var(--sleep)", pee: "var(--pee)", poop: "var(--poop)", other: "var(--other)" };
+  const POOP_JA = { minimum: "ほんの少し", small: "少なめ", normal: "ふつう", large: "多め", diarrhea: "下痢", soft: "やわらかめ", hard: "かため",
+    white: "白", yellow: "黄", orange: "オレンジ", brown: "茶", green: "緑", red: "赤", black: "黒" };
+
+  function describe(r) {
+    const [k, label] = TYPE[r.type] || (/^Custom\d+$/.test(r.type) ? ["other", "カスタム"] : ["other", r.type]);
+    let x = label, ml = 0, breastSec = 0;
+    const v = r.value && typeof r.value === "object" ? r.value : null;
+    if (r.type === "BreastFeeding") {
+      const l = +r.leftTime || 0, rt = +r.rightTime || 0; breastSec = l + rt;
+      const parts = [];
+      if (l) parts.push(`左${Math.round(l / 60)}分`);
+      if (rt) parts.push(`右${Math.round(rt / 60)}分`);
+      if (parts.length) x += " " + parts.join(" / ");
+      if (v && +v.value > 0) x += ` ${v.value}ml`;
+    } else if (r.type === "Poop" && r.details) {
+      const d = ["amount", "hardness", "color"].map((f) => r.details[f] && (POOP_JA[r.details[f]] || r.details[f]) + (f === "color" ? "色" : "")).filter(Boolean);
+      if (d.length) x += `（${d.join("・")}）`;
+    } else if (r.type === "Foot" && v) {
+      x += ` ${v.left != null ? "左" + v.left : ""}${v.right != null ? " 右" + v.right : ""}cm`;
+    } else if (v && v.value != null) {
+      const unit = { ml: "ml", celsius: "℃", cm: "cm", kg: "kg" }[v.unit] || (v.unit || "");
+      x += ` ${v.value}${unit}`;
+      if (v.unit === "ml" && (r.type === "Formula" || r.type === "ExpressedBreastMilk")) ml = +v.value || 0;
+    }
+    if (typeof r.memo === "string" && r.memo.trim()) x += `　${r.memo.trim()}`;
+    return { k, x, ml, breastSec };
+  }
+
+  function normalize(json) {
+    if (!json || !Array.isArray(json.records)) throw new Error("bad_format");
+    const recs = [];
+    for (const r of json.records) {
+      if (!r || typeof r.datetime !== "string" || typeof r.type !== "string") continue;
+      const t = Date.parse(r.datetime); if (!isFinite(t)) continue;
+      recs.push({ t, ...describe(r) });
+    }
+    recs.sort((a, b) => a.t - b.t);
+    const from = Date.parse(json.range && json.range.from), gen = Date.parse(json.generated_at);
+    return { recs, from: isFinite(from) ? from : (recs[0] ? recs[0].t : Date.now()), generatedAt: isFinite(gen) ? gen : Date.now() };
+  }
+
+  /* ---------- サンプル（URL未設定のとき） ---------- */
+  function sampleFeed() {
+    const now = Date.now(), m = MIN, recs = [];
+    const iso = (ago) => new Date(now - ago * m).toISOString();
+    const add = (ago, type, extra) => recs.push({ event_id: "s" + recs.length, datetime: iso(ago), type, ...(extra || {}) });
+    for (let h = 23; h > 1; h -= 3) h % 2 ? add(h * 60 + 15, "Formula", { value: { value: 120, unit: "ml" } }) : add(h * 60 + 15, "BreastFeeding", { leftTime: 600, rightTime: 480, last: "right" });
+    add(100, "Formula", { value: { value: 140, unit: "ml" } });
+    for (let h = 22; h > 0; h -= 4) add(h * 60 + 40, "Pee");
+    add(75, "Pee"); add(310, "Poop", { details: { amount: "normal", color: "yellow" } });
+    [[21.5, 19], [16.5, 14.8], [12.5, 10], [6.2, 2.5]].forEach(([s, w]) => { add(s * 60, "Sleep"); add(w * 60, "WakeUp"); });
+    add(48, "Sleep");
+    add(8 * 60, "Temperature", { value: { value: 36.8, unit: "celsius" } });
+    recs.sort((a, b) => a.datetime < b.datetime ? -1 : 1);
+    return { schema_version: 1, generated_at: iso(0), range: { from: iso(24 * 60), to: iso(0) }, records: recs };
+  }
+
+  /* ---------- 状態 ---------- */
+  let data = null;           // { recs, from, generatedAt }
+  let mode = "sample";        // sample | live
+  let status = { level: "", text: "" };
+  let lastOkAt = 0, failCount = 0, timer = null, inflight = null;
+
+  function feedUrl() { const u = ls.get(LS_URL); return u && FEED_RE.test(u) ? u : null; }
+  function periodOf(u) { const m = u && u.match(FEED_RE); return m ? m[1] : "24h"; }
+
+  /* ---------- 取得 ---------- */
+  async function refresh() {
+    const url = feedUrl();
+    if (!url) { mode = "sample"; data = normalize(sampleFeed()); setStatus("", "サンプル表示中"); render(); return; }
+    if (inflight) return;
+    const ctrl = new AbortController();
+    const to = setTimeout(() => ctrl.abort(), 20000);
+    inflight = ctrl;
+    try {
+      const res = await fetch(url, { method: "GET", cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", signal: ctrl.signal });
+      let body = null; try { body = await res.json(); } catch (e) {}
+      if (!res.ok) {
+        const code = body && body.error && body.error.code || ("http_" + res.status);
+        throw Object.assign(new Error(code), { status: res.status, code });
+      }
+      data = normalize(body); mode = "live";
+      lastOkAt = Date.now(); failCount = 0;
+      ls.set(LS_CACHE, JSON.stringify({ url, savedAt: lastOkAt, body }));
+      setStatus("ok", "");
+      hideBanner();
+    } catch (e) {
+      failCount++;
+      const code = e.code || (e.name === "AbortError" ? "timeout" : "network");
+      const msg = {
+        feed_unavailable: "フィードが見つかりません。URLの期限切れ・失効・プレミアム停止の可能性があります（作成直後は数分お待ちください）。",
+        rate_limit_exceeded: "アクセスが多すぎるため一時的に止められています。しばらく待って自動で再試行します。",
+        feed_response_too_large: "データが大きすぎます。短い期間のフィードを作り直してください。",
+        internal_error: "ぴよログ側でエラーが起きています。自動で再試行します。",
+        timeout: "応答がありません。通信を確認してください。自動で再試行します。",
+        network: "通信できません。Wi-Fi を確認してください。自動で再試行します。",
+      }[code] || `取得に失敗しました（${code}）。自動で再試行します。`;
+      setStatus(code === "feed_unavailable" ? "crit" : "warn", "");
+      showBanner(msg + (data && mode === "live" ? " 表示中の内容は前回取得したものです。" : ""), true);
+    } finally {
+      clearTimeout(to); inflight = null;
+      render(); schedule();
+    }
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (!feedUrl()) return;
+    const base = Math.max(1, PERIOD_CACHE[periodOf(feedUrl())] || 1) * MIN;
+    // 失敗時は指数バックオフ＋ゆらぎ（最大15分）
+    const backoff = failCount ? Math.min(15 * MIN, base * Math.pow(2, failCount - 1)) : base;
+    const jitter = Math.random() * 15000;
+    timer = setTimeout(() => { if (document.visibilityState === "visible") refresh(); else schedule(); }, backoff + jitter);
+  }
+  function setStatus(level, text) { status = { level, text }; }
+  function showBanner(text, isErr) { const b = $("banner"); b.textContent = text; b.className = "banner" + (isErr ? " err" : ""); b.hidden = false; }
+  function hideBanner() { $("banner").hidden = true; }
+
+  /* ---------- 表示 ---------- */
+  const pad = (n) => String(n).padStart(2, "0");
+  const hhmm = (t) => { const d = new Date(t); return `${d.getHours()}:${pad(d.getMinutes())}`; };
+  const startOfDay = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  const dayLabel = (t) => { const diff = Math.round((startOfDay(Date.now()) - startOfDay(t)) / DAY); if (diff === 0) return ""; if (diff === 1) return "昨日 "; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} `; };
+  function durHTML(ms) { const m = Math.max(0, Math.floor(ms / MIN)); if (m < 60) return `${m}<small>分</small>`; return `${Math.floor(m / 60)}<small>時間</small>${pad(m % 60)}<small>分</small>`; }
+  function durText(ms) { const m = Math.max(0, Math.floor(ms / MIN)); return m < 60 ? `${m}分` : `${Math.floor(m / 60)}時間${m % 60}分`; }
+  function pill(el, level, text) { el.className = "pill " + level; el.textContent = text; }
+  const recs = () => (data ? data.recs : []);
+  function last(pred, now) { const r = recs(); for (let i = r.length - 1; i >= 0; i--) if (r[i].t <= now && pred(r[i])) return r[i]; return null; }
+
+  function sleepSpans(from, to, now) {
+    const out = []; let s = null;
+    for (const r of recs()) {
+      if (r.t > now) break;
+      if (r.k === "sleep") s = r.t;
+      else if (r.k === "wake") { if (s != null) out.push([s, r.t]); s = null; }
+    }
+    if (s != null) out.push([s, now]);
+    return out.filter(([a, b]) => b > from && a < to).map(([a, b]) => [Math.max(a, from), Math.min(b, to)]);
+  }
+
+  function tile(key, rec, now, warnMs, critMs, warnText, critText) {
+    if (!rec) { $(key + "Ago").textContent = "—"; $(key + "Sub").textContent = "期間内に記録なし"; pill($(key + "Pill"), "none", "—"); return; }
+    const el = now - rec.t;
+    $(key + "Ago").innerHTML = durHTML(el) + "<small>前</small>";
+    $(key + "Sub").textContent = `${dayLabel(rec.t)}${hhmm(rec.t)}　${rec.x}`;
+    if (critMs && el >= critMs) pill($(key + "Pill"), "crit", critText);
+    else if (el >= warnMs) pill($(key + "Pill"), "warn", warnText);
+    else pill($(key + "Pill"), "ok", "OK");
+  }
+
+  function render() {
+    const now = Date.now(), nd = new Date(now);
+    $("clock").textContent = `${nd.getHours()}:${pad(nd.getMinutes())}`;
+    $("date").textContent = nd.toLocaleDateString("ja-JP", { year: "numeric", month: "long", day: "numeric", weekday: "short" });
+
+    if (mode === "sample" && $("banner").hidden) showBanner("サンプルの記録を表示しています。右上の「フィードURL」から、ぴよログのデータフィードURLを設定してください。", false);
+
+    tile("feed", last((r) => r.k === "feed", now), now, 3 * HOUR, 4 * HOUR, "そろそろ", "4時間以上");
+    tile("pee", last((r) => r.k === "pee", now), now, 4 * HOUR, 0, "4時間以上");
+    tile("poop", last((r) => r.k === "poop", now), now, 48 * HOUR, 0, "2日以上");
+
+    const sw = last((r) => r.k === "sleep" || r.k === "wake", now);
+    if (sw) {
+      const asleep = sw.k === "sleep";
+      $("sleepLbl").textContent = asleep ? "ねんね中" : "起きてから";
+      $("sleepAgo").innerHTML = durHTML(now - sw.t);
+      $("sleepSub").textContent = `${dayLabel(sw.t)}${hhmm(sw.t)} に${asleep ? "寝た" : "起きた"}`;
+      pill($("sleepPill"), asleep ? "ok" : "none", asleep ? "すやすや" : "おきてる");
+    } else { $("sleepLbl").textContent = "ねんね"; $("sleepAgo").textContent = "—"; $("sleepSub").textContent = "期間内に記録なし"; pill($("sleepPill"), "none", "—"); }
+
+    // きょうの合計
+    const d0 = startOfDay(now);
+    const today = recs().filter((r) => r.t >= d0 && r.t <= now);
+    const feeds = today.filter((r) => r.k === "feed");
+    const milk = feeds.reduce((s, r) => s + r.ml, 0);
+    const breastMin = Math.round(feeds.reduce((s, r) => s + r.breastSec, 0) / 60);
+    const sleepMs = sleepSpans(d0, now, now).reduce((s, [a, b]) => s + (b - a), 0);
+    const partial = data && data.from > d0;
+    const totals = [["授乳回数", feeds.length, "回"], ["ミルク", milk, "ml"], ["母乳", breastMin, "分"], ["睡眠", null, durText(sleepMs)],
+      ["おしっこ", today.filter((r) => r.k === "pee").length, "回"], ["うんち", today.filter((r) => r.k === "poop").length, "回"]];
+    const tEl = $("totals"); tEl.textContent = "";
+    for (const [lbl, v, unit] of totals) {
+      const div = document.createElement("div"); div.className = "tot";
+      const l = document.createElement("div"); l.className = "lbl"; l.textContent = lbl + (partial ? "*" : "");
+      const val = document.createElement("div"); val.className = "v num";
+      if (v === null) val.textContent = unit; else { val.textContent = v; const s = document.createElement("small"); s.textContent = unit; val.appendChild(s); }
+      div.append(l, val); tEl.appendChild(div);
+    }
+
+    // タイムライン：昨日と今日
+    const tl = $("timeline"); tl.textContent = "";
+    for (const [label, start] of [["昨日", d0 - DAY], ["今日", d0]]) {
+      const end = start + DAY;
+      const row = document.createElement("div"); row.className = "tl-row";
+      const lab = document.createElement("div"); lab.className = "tl-day"; lab.textContent = label;
+      const tr = document.createElement("div"); tr.className = "track";
+      const pct = (t) => ((t - start) / DAY * 100).toFixed(3) + "%";
+      for (const [a, b] of [[0, 6], [19, 24]]) { const n = document.createElement("div"); n.className = "night"; n.style.left = (a / 24 * 100) + "%"; n.style.width = ((b - a) / 24 * 100) + "%"; tr.appendChild(n); }
+      if (data && data.from > start) { const nd2 = document.createElement("div"); nd2.className = "nodata"; nd2.style.width = pct(Math.min(data.from, end)); nd2.title = "フィードの期間外"; tr.appendChild(nd2); }
+      for (const [a, b] of sleepSpans(start, Math.min(end, now), now)) { const s = document.createElement("div"); s.className = "sl"; s.style.left = pct(a); s.style.width = `calc(${pct(b)} - ${pct(a)})`; tr.appendChild(s); }
+      for (const r of recs()) {
+        if (r.t < start || r.t >= end || r.t > now || !(r.k === "feed" || r.k === "pee" || r.k === "poop")) continue;
+        const m = document.createElement("div"); m.className = "mk " + r.k; m.style.left = pct(r.t); m.title = `${hhmm(r.t)} ${r.x}`; tr.appendChild(m);
+      }
+      if (now >= start && now < end) { const n = document.createElement("div"); n.className = "now"; n.style.left = pct(now); tr.appendChild(n); }
+      row.append(lab, tr); tl.appendChild(row);
+    }
+    const ax = $("axis"); if (!ax.childElementCount) for (let h = 0; h <= 24; h += 3) { const s = document.createElement("span"); s.style.left = (h / 24 * 100) + "%"; s.textContent = h; ax.appendChild(s); }
+
+    // 直近の記録
+    const ul = $("recent"); ul.textContent = "";
+    const rec = recs().filter((r) => r.t <= now).slice(-15).reverse();
+    if (!rec.length) { const li = document.createElement("li"); li.className = "empty"; li.textContent = "期間内の記録はありません"; ul.appendChild(li); }
+    for (const r of rec) {
+      const li = document.createElement("li");
+      const t = document.createElement("span"); t.className = "t num"; t.textContent = hhmm(r.t);
+      const dot = document.createElement("span"); dot.className = "dot"; dot.style.setProperty("--c", COLOR[r.k]);
+      const d = document.createElement("span"); d.className = "d"; d.textContent = r.x;
+      const ago = document.createElement("span"); ago.className = "ago"; ago.textContent = durText(now - r.t) + "前";
+      li.append(t, dot, d, ago); ul.appendChild(li);
+    }
+
+    // 同期表示
+    const led = $("led"); led.className = "led " + status.level;
+    if (mode === "sample") $("sync").textContent = "サンプル表示中";
+    else {
+      const stale = lastOkAt && now - lastOkAt > 10 * MIN;
+      if (stale && status.level === "ok") led.className = "led warn";
+      $("sync").textContent = lastOkAt ? `${dayLabel(lastOkAt)}${hhmm(lastOkAt)} に更新（${periodOf(feedUrl())}）` : "前回の保存データを表示中";
+    }
+  }
+
+  /* ---------- 設定ダイアログ ---------- */
+  const sheet = $("sheet");
+  function openSheet() { $("feedUrl").value = ls.get(LS_URL) || ""; $("setMsg").textContent = ""; $("setMsg").className = "msg"; sheet.hidden = false; setTimeout(() => $("feedUrl").focus(), 50); }
+  $("btnSettings").onclick = openSheet;
+  $("btnClose").onclick = () => { sheet.hidden = true; };
+  sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.hidden = true; });
+  $("btnSave").onclick = () => {
+    const v = $("feedUrl").value.trim();
+    if (!FEED_RE.test(v)) { $("setMsg").className = "msg err"; $("setMsg").textContent = "https://feed.piyolog.com/v1/feed/… の形のURLを貼り付けてください"; return; }
+    ls.set(LS_URL, v); ls.del(LS_CACHE); failCount = 0; data = null; lastOkAt = 0; mode = "live";
+    sheet.hidden = true; hideBanner(); setStatus("", ""); render(); refresh();
+  };
+  $("btnForget").onclick = () => { ls.del(LS_URL); ls.del(LS_CACHE); $("feedUrl").value = ""; sheet.hidden = true; hideBanner(); refresh(); };
+
+  /* ---------- テーマ・画面オン・焼き付き対策 ---------- */
+  function applyTheme(t) { document.documentElement.dataset.theme = t; $("btnTheme").textContent = t === "light" ? "暗く" : "明るく";
+    document.querySelector('meta[name="theme-color"]').content = t === "light" ? "#f6f4ee" : "#11151d"; }
+  applyTheme(ls.get(LS_THEME) === "light" ? "light" : "dark");
+  $("btnTheme").onclick = () => { const t = document.documentElement.dataset.theme === "light" ? "dark" : "light"; ls.set(LS_THEME, t); applyTheme(t); };
+
+  let lock = null;
+  async function wake() {
+    if (!("wakeLock" in navigator)) { $("btnWake").textContent = "自動ロックを「なし」に設定してください"; return; }
+    try { lock = await navigator.wakeLock.request("screen"); $("btnWake").textContent = "画面オン維持中";
+      lock.addEventListener("release", () => { if (document.visibilityState === "visible") $("btnWake").textContent = "画面をつけたままにする"; }); }
+    catch (e) { $("btnWake").textContent = "自動ロックを「なし」に設定してください"; }
+  }
+  $("btnWake").onclick = wake;
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+    render(); if (lock) wake();
+    if (feedUrl() && Date.now() - lastOkAt > 2 * MIN) refresh();
+  });
+
+  const shifts = [[0, 0], [2, 1], [-1, 2], [1, -2], [-2, -1]]; let si = 0;
+  setInterval(() => { si = (si + 1) % shifts.length; $("wrap").style.transform = `translate(${shifts[si][0]}px, ${shifts[si][1]}px)`; }, 5 * MIN);
+  setInterval(render, 15000);
+
+  /* ---------- 起動 ---------- */
+  try {
+    const c = JSON.parse(ls.get(LS_CACHE) || "null");
+    if (c && c.url === feedUrl() && c.body) { data = normalize(c.body); mode = "live"; lastOkAt = c.savedAt || 0; setStatus("warn", ""); }
+  } catch (e) {}
+  render();
+  refresh();
+})();
+</script>
+</body>
+</html>
