@@ -172,6 +172,31 @@ button.primary { color: var(--accent-ink); }
 .sheet .box { border: 3px solid var(--line); border-radius: 26px; }
 .sheet h2 { font-family: var(--pop); font-weight: 400; }
 
+/* ---------- 成長曲線 ---------- */
+:root { --hcol: #8fa6ff; --wcol: #6fd39a; }
+:root[data-theme="light"] { --hcol: #4d6fd8; --wcol: #23a35f; }
+.growth-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.growth-head .sec-title { margin: 0; }
+.growth .age { font-family: var(--pop); font-weight: 400; color: var(--accent); margin-left: 6px; letter-spacing: 0; }
+.growth-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.growth-charts figure { margin: 0; min-width: 0; }
+.growth-charts figcaption { font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.growth-charts figcaption i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.growth-charts figcaption b { font-family: var(--pop); font-weight: 400; margin-left: auto; font-size: 18px; }
+.growth-charts svg { width: 100%; height: auto; display: block; }
+.growth-charts svg text { font-family: var(--body); font-size: 12px; fill: var(--muted); }
+.growth-empty { color: var(--muted); font-size: 15px; line-height: 1.7; padding: 8px 0; }
+.growth-note { color: var(--muted); font-size: 12px; margin: 8px 0 0; line-height: 1.6; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.form-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.form-grid label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 700; }
+.form-grid input, .form-grid select { width: 100%; min-width: 0; background: var(--bg); color: var(--fg); border: 2px solid var(--line); border-radius: 12px; padding: 10px; font: 15px var(--body); }
+.glist { list-style: none; margin: 0; padding: 0; max-height: 200px; overflow: auto; display: grid; }
+.glist li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 2px; border-bottom: 1px dashed var(--line); font-size: 14px; }
+.glist .src { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+.glist button { padding: 4px 10px; font-size: 13px; box-shadow: none; }
+@media (max-width: 700px) { .growth-charts { grid-template-columns: minmax(0, 1fr); } .form-grid.three { grid-template-columns: minmax(0, 1fr); } }
+
 @media (prefers-reduced-motion: reduce) { .wrap { transition: none; } .bear { animation: none; } }
 </style>
 </head>
@@ -264,6 +289,43 @@ button.primary { color: var(--accent-ink); }
       <ul class="recent" id="recent"></ul>
     </div>
   </section>
+
+  <section class="card growth" aria-labelledby="growthTitle">
+    <div class="growth-head">
+      <h2 class="sec-title" id="growthTitle">成長曲線 <span id="growthAge" class="age"></span></h2>
+      <button type="button" id="btnGrowth">身長・体重を記録</button>
+    </div>
+    <div class="growth-empty" id="growthEmpty" hidden>
+      誕生日を設定すると成長曲線が表示されます。ぴよログで記録した身長・体重はフィードから自動で取り込み、それより前の記録は「身長・体重を記録」から追加できます。
+    </div>
+    <div class="growth-charts" id="growthCharts">
+      <figure><figcaption><i style="background: var(--hcol)"></i>身長 <b id="hLatest" class="num"></b></figcaption><svg id="chartH" viewBox="0 0 560 290" role="img" aria-label="身長の成長曲線"></svg></figure>
+      <figure><figcaption><i style="background: var(--wcol)"></i>体重 <b id="wLatest" class="num"></b></figcaption><svg id="chartW" viewBox="0 0 560 290" role="img" aria-label="体重の成長曲線"></svg></figure>
+    </div>
+    <p class="growth-note">帯は 3〜97 パーセンタイル（94% の子どもが入る範囲）、点線は中央値。出典：こども家庭庁「令和5年乳幼児身体発育調査」<span id="sexNote"></span></p>
+  </section>
+</div>
+
+<div class="sheet" id="gsheet" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+    <h2 id="gTitle">身長・体重の記録</h2>
+    <div class="form-grid">
+      <label for="gBirth">誕生日<input type="date" id="gBirth"></label>
+      <label for="gSex">性別<select id="gSex"><option value="girl">女の子</option><option value="boy">男の子</option></select></label>
+    </div>
+    <p class="note">ぴよログの身長・体重はフィードから自動で取り込みます。フィードの期間（無料は24時間、最長28日）より前の記録は、ここで追加してください。どちらか片方だけでも追加できます。</p>
+    <div class="form-grid three">
+      <label for="gDate">測った日<input type="date" id="gDate"></label>
+      <label for="gH">身長（cm）<input type="number" id="gH" inputmode="decimal" step="0.1" min="30" max="120" placeholder="52.0"></label>
+      <label for="gW">体重（kg）<input type="number" id="gW" inputmode="decimal" step="0.01" min="1" max="30" placeholder="4.68"></label>
+    </div>
+    <div class="row"><span class="msg" id="gMsg"></span><button type="button" id="gAdd">追加</button></div>
+    <ul class="glist" id="gList"></ul>
+    <div class="row">
+      <button type="button" id="gClose">閉じる</button>
+      <button type="button" class="primary" id="gSave">保存</button>
+    </div>
+  </div>
 </div>
 
 <div class="sheet" id="sheet" hidden>
@@ -393,6 +455,7 @@ button.primary { color: var(--accent-ink); }
         throw Object.assign(new Error(code), { status: res.status, code });
       }
       data = normalize(body); mode = "live";
+      captureGrowth(body);
       lastOkAt = Date.now(); failCount = 0;
       ls.set(LS_CACHE, JSON.stringify({ url, savedAt: lastOkAt, body }));
       setStatus("ok", "");
@@ -528,6 +591,164 @@ button.primary { color: var(--accent-ink); }
     }
   }
 
+  /* ---------- 成長曲線 ---------- */
+  // 令和5年乳幼児身体発育調査（こども家庭庁）表1・表2 の 3 / 50 / 97 パーセンタイル値
+  // [月齢, P3, P50, P97]。月齢区分（例:1〜2月未満）の値は区分の中央（1.5か月）に置く
+  const REF = {"w":{"girl":[[0,2.22,2.95,3.66],[1.0,3.05,3.91,4.74],[1.5,3.51,4.44,5.36],[2.5,4.27,5.33,6.39],[3.5,4.9,6.06,7.24],[4.5,5.4,6.64,7.92],[5.5,5.79,7.1,8.46],[6.5,6.1,7.47,8.9],[7.5,6.34,7.75,9.25],[8.5,6.54,7.99,9.54],[9.5,6.7,8.19,9.79],[10.5,6.85,8.36,10.01],[11.5,6.99,8.53,10.22],[15,7.49,9.12,10.97]],"boy":[[0,2.32,3.06,3.81],[1.0,3.23,4.15,5.04],[1.5,3.76,4.8,5.8],[2.5,4.59,5.8,6.97],[3.5,5.22,6.55,7.84],[4.5,5.71,7.12,8.5],[5.5,6.09,7.56,9.01],[6.5,6.4,7.91,9.41],[7.5,6.64,8.19,9.73],[8.5,6.85,8.42,10.0],[9.5,7.03,8.63,10.23],[10.5,7.2,8.82,10.45],[11.5,7.37,9.0,10.66],[15,7.94,9.66,11.43]]},"h":{"girl":[[0,44.5,48.8,52.0],[1.0,48.5,52.4,55.7],[1.5,50.5,54.5,57.9],[2.5,53.9,57.9,61.5],[3.5,56.5,60.6,64.3],[4.5,58.6,62.8,66.6],[5.5,60.4,64.7,68.6],[6.5,61.9,66.3,70.3],[7.5,63.2,67.6,71.7],[8.5,64.3,68.8,73.0],[9.5,65.3,69.9,74.2],[10.5,66.2,70.9,75.2],[11.5,67.1,71.9,76.3],[15,70.3,75.3,80.0]],"boy":[[0,45.2,49.4,52.7],[1.0,49.2,53.4,56.8],[1.5,51.3,55.5,58.9],[2.5,54.9,59.2,62.7],[3.5,58.0,62.3,65.9],[4.5,60.2,64.6,68.3],[5.5,61.9,66.2,70.1],[6.5,63.2,67.6,71.6],[7.5,64.4,68.8,72.8],[8.5,65.5,70.0,74.0],[9.5,66.5,71.0,75.2],[10.5,67.4,72.1,76.3],[11.5,68.4,73.1,77.4],[15,71.6,76.5,81.1]]}};
+  const LS_GROWTH = "piyoboard.growth", LS_PROFILE = "piyoboard.profile";
+  const SVGNS = "http://www.w3.org/2000/svg";
+  let profile = { birth: "", sex: "girl" };
+  let growth = []; // {id, t, k:"h"|"w", v, src:"feed"|"manual"}
+  try { const p = JSON.parse(ls.get(LS_PROFILE) || "null"); if (p && typeof p === "object") profile = { birth: /^\d{4}-\d{2}-\d{2}$/.test(p.birth) ? p.birth : "", sex: p.sex === "boy" ? "boy" : "girl" }; } catch (e) {}
+  try { const g = JSON.parse(ls.get(LS_GROWTH) || "[]"); if (Array.isArray(g)) growth = g.filter((x) => x && isFinite(x.t) && (x.k === "h" || x.k === "w") && isFinite(x.v)); } catch (e) {}
+  const saveGrowth = () => ls.set(LS_GROWTH, JSON.stringify(growth));
+
+  function captureGrowth(json) {
+    let changed = false;
+    for (const r of (json && json.records) || []) {
+      if (!r || (r.type !== "Height" && r.type !== "Weight") || !r.value || !(+r.value.value > 0)) continue;
+      const t = Date.parse(r.datetime); if (!isFinite(t)) continue;
+      const k = r.type === "Height" ? "h" : "w";
+      let v = +r.value.value;
+      if (k === "w" && r.value.unit === "g") v = v / 1000;
+      const id = "feed:" + String(r.event_id || (r.type + t));
+      const i = growth.findIndex((x) => x.id === id);
+      const item = { id, t, k, v, src: "feed" };
+      if (i < 0) { growth.push(item); changed = true; }
+      else if (growth[i].v !== v || growth[i].t !== t) { growth[i] = item; changed = true; }
+    }
+    if (changed) saveGrowth();
+  }
+
+  const birthMs = () => { if (!profile.birth) return null; const [y, m, d] = profile.birth.split("-").map(Number); return new Date(y, m - 1, d).getTime(); };
+  function ageText(t) {
+    const b = birthMs(); if (b == null) return "";
+    const bd = new Date(b), d = new Date(t);
+    let mo = (d.getFullYear() - bd.getFullYear()) * 12 + (d.getMonth() - bd.getMonth());
+    let anchor = new Date(bd.getFullYear(), bd.getMonth() + mo, bd.getDate());
+    if (anchor > d) { mo--; anchor = new Date(bd.getFullYear(), bd.getMonth() + mo, bd.getDate()); }
+    const days = Math.round((startOfDay(t) - anchor.getTime()) / DAY);
+    return mo >= 12 ? `${Math.floor(mo / 12)}歳${mo % 12}か月${days}日` : `${mo}か月${days}日`;
+  }
+  const monthsAt = (t) => (t - birthMs()) / (DAY * 30.4375);
+
+  function refAt(rows, x, i) {
+    if (x <= rows[0][0]) return rows[0][i];
+    for (let j = 1; j < rows.length; j++) if (x <= rows[j][0]) { const [a, b] = [rows[j - 1], rows[j]]; return a[i] + (b[i] - a[i]) * (x - a[0]) / (b[0] - a[0]); }
+    return rows[rows.length - 1][i];
+  }
+  function el(tag, attrs, parent, text) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+
+  function drawChart(svg, k) {
+    svg.textContent = "";
+    const W = 560, H = 290, L = 40, R = 14, T = 24, B = 26;
+    const rows = REF[k][profile.sex];
+    const pts = growth.filter((g) => g.k === k).map((g) => ({ x: monthsAt(g.t), v: g.v, t: g.t })).filter((p) => p.x >= -0.2).sort((a, b) => a.x - b.x);
+    const maxX = Math.max(12, Math.ceil(Math.max(0, ...pts.map((p) => p.x)) / 6) * 6);
+    const [y0, y1, step] = k === "h" ? [40, Math.max(80, Math.ceil(Math.max(...pts.map((p) => p.v), 0) / 5) * 5), 5] : [2, Math.max(12, Math.ceil(Math.max(...pts.map((p) => p.v), 0))), 1];
+    const sx = (x) => L + (x / maxX) * (W - L - R);
+    const sy = (v) => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
+    const col = k === "h" ? "var(--hcol)" : "var(--wcol)";
+    // グリッド
+    for (let v = y0; v <= y1 + 1e-9; v += step) {
+      el("line", { x1: L, x2: W - R, y1: sy(v), y2: sy(v), stroke: "var(--line)", "stroke-width": 1, "stroke-dasharray": "2 4" }, svg);
+      if ((k === "h" && v % 10 === 0) || (k === "w" && v % 2 === 0)) el("text", { x: L - 8, y: sy(v) + 4, "text-anchor": "end" }, svg, String(v));
+    }
+    const xStep = maxX > 12 ? 3 : 1;
+    for (let m = 0; m <= maxX; m += xStep) {
+      el("line", { x1: sx(m), x2: sx(m), y1: T, y2: H - B, stroke: "var(--line)", "stroke-width": 1, "stroke-dasharray": "2 4" }, svg);
+      el("text", { x: sx(m), y: H - B + 18, "text-anchor": "middle" }, svg, String(m));
+    }
+    el("text", { x: W - R, y: T - 10, "text-anchor": "end" }, svg, "横軸：月齢（か月）");
+    el("text", { x: L - 8, y: T - 10, "text-anchor": "end" }, svg, k === "h" ? "(cm)" : "(kg)");
+    // 3〜97パーセンタイルの帯と中央値
+    const xs = []; for (let x = 0; x <= Math.min(maxX, 15) + 1e-9; x += 0.25) xs.push(x);
+    const up = xs.map((x) => `${sx(x).toFixed(1)},${sy(refAt(rows, x, 3)).toFixed(1)}`);
+    const lo = xs.slice().reverse().map((x) => `${sx(x).toFixed(1)},${sy(refAt(rows, x, 1)).toFixed(1)}`);
+    el("polygon", { points: up.concat(lo).join(" "), fill: col, "fill-opacity": 0.2, stroke: "none" }, svg);
+    el("polyline", { points: xs.map((x) => `${sx(x).toFixed(1)},${sy(refAt(rows, x, 2)).toFixed(1)}`).join(" "), fill: "none", stroke: col, "stroke-opacity": 0.55, "stroke-width": 1.5, "stroke-dasharray": "5 5" }, svg);
+    // 測定値
+    if (pts.length > 1) el("polyline", { points: pts.map((p) => `${sx(p.x).toFixed(1)},${sy(p.v).toFixed(1)}`).join(" "), fill: "none", stroke: col, "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    pts.forEach((p, i) => {
+      const last = i === pts.length - 1;
+      const c = el("circle", { cx: sx(p.x), cy: sy(p.v), r: last ? 7 : 4.5, fill: last ? col : "var(--panel)", stroke: col, "stroke-width": 3 }, svg);
+      el("title", {}, c, `${new Date(p.t).toLocaleDateString("ja-JP")} ${p.v}${k === "h" ? "cm" : "kg"}（${ageText(p.t)}）`);
+    });
+    if (pts.length) {
+      const p = pts[pts.length - 1];
+      const label = `${k === "h" ? p.v.toFixed(1) + "cm" : p.v.toFixed(2) + "kg"}`;
+      const lx = Math.min(sx(p.x) + 12, W - R - 70), ly = Math.max(sy(p.v) - 14, T + 14);
+      el("text", { x: lx, y: ly, style: `fill: ${col}; font-weight: 700; font-size: 15px` }, svg, label);
+    }
+    // いま
+    const nowX = monthsAt(Date.now());
+    if (nowX >= 0 && nowX <= maxX) el("line", { x1: sx(nowX), x2: sx(nowX), y1: T, y2: H - B, stroke: "var(--accent)", "stroke-width": 2, "stroke-opacity": 0.8 }, svg);
+  }
+
+  function renderGrowth() {
+    const has = !!profile.birth;
+    $("growthEmpty").hidden = has;
+    $("growthCharts").hidden = !has;
+    $("growthAge").textContent = has ? ageText(Date.now()) : "";
+    $("sexNote").textContent = has ? `（${profile.sex === "boy" ? "男子" : "女子"}）` : "";
+    if (!has) return;
+    drawChart($("chartH"), "h");
+    drawChart($("chartW"), "w");
+    for (const k of ["h", "w"]) {
+      const last = growth.filter((g) => g.k === k).sort((a, b) => a.t - b.t).pop();
+      $(k + "Latest").textContent = last ? `${k === "h" ? last.v.toFixed(1) + "cm" : last.v.toFixed(2) + "kg"}（${new Date(last.t).getMonth() + 1}/${new Date(last.t).getDate()}）` : "記録なし";
+    }
+  }
+
+  // 記録ダイアログ
+  const gsheet = $("gsheet");
+  let draft = [];
+  function todayStr() { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+  function renderGList() {
+    const ul = $("gList"); ul.textContent = "";
+    const items = draft.slice().sort((a, b) => b.t - a.t);
+    if (!items.length) { const li = document.createElement("li"); li.className = "empty"; li.textContent = "まだ記録がありません"; ul.appendChild(li); return; }
+    for (const g of items) {
+      const li = document.createElement("li");
+      const d = new Date(g.t);
+      const a = document.createElement("span"); a.className = "num"; a.textContent = `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
+      const b = document.createElement("span"); b.textContent = g.k === "h" ? `身長 ${g.v.toFixed(1)}cm` : `体重 ${g.v.toFixed(2)}kg`;
+      const s = document.createElement("span"); s.className = "src"; s.textContent = g.src === "feed" ? "ぴよログ" : "手入力";
+      b.appendChild(document.createTextNode(" ")); b.appendChild(s);
+      const del = document.createElement("button"); del.type = "button"; del.textContent = "削除";
+      del.onclick = () => { draft = draft.filter((x) => x.id !== g.id); renderGList(); };
+      li.append(a, b, del); ul.appendChild(li);
+    }
+  }
+  $("btnGrowth").onclick = () => {
+    $("gBirth").value = profile.birth; $("gSex").value = profile.sex; $("gDate").value = todayStr();
+    $("gH").value = ""; $("gW").value = ""; $("gMsg").textContent = ""; $("gMsg").className = "msg";
+    draft = growth.map((g) => ({ ...g })); renderGList(); gsheet.hidden = false;
+  };
+  $("gClose").onclick = () => { gsheet.hidden = true; };
+  gsheet.addEventListener("click", (e) => { if (e.target === gsheet) gsheet.hidden = true; });
+  $("gAdd").onclick = () => {
+    const msg = $("gMsg"); msg.className = "msg err";
+    const ds = $("gDate").value; if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) { msg.textContent = "測った日を入れてください"; return; }
+    const [y, m, d] = ds.split("-").map(Number); const t = new Date(y, m - 1, d, 12).getTime();
+    const h = parseFloat($("gH").value), w = parseFloat($("gW").value);
+    if (!(h > 0) && !(w > 0)) { msg.textContent = "身長か体重のどちらかを入れてください"; return; }
+    if (h > 0 && (h < 30 || h > 120)) { msg.textContent = "身長は cm で入れてください（例: 52.0）"; return; }
+    if (w > 0 && (w < 1 || w > 30)) { msg.textContent = "体重は kg で入れてください（例: 4.68）"; return; }
+    const id = () => "manual:" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    if (h > 0) draft.push({ id: id(), t, k: "h", v: Math.round(h * 10) / 10, src: "manual" });
+    if (w > 0) draft.push({ id: id(), t, k: "w", v: Math.round(w * 1000) / 1000, src: "manual" });
+    $("gH").value = ""; $("gW").value = ""; msg.className = "msg"; msg.textContent = "追加しました（「保存」で反映）";
+    renderGList();
+  };
+  $("gSave").onclick = () => {
+    const b = $("gBirth").value;
+    profile = { birth: /^\d{4}-\d{2}-\d{2}$/.test(b) ? b : "", sex: $("gSex").value === "boy" ? "boy" : "girl" };
+    ls.set(LS_PROFILE, JSON.stringify(profile));
+    growth = draft; saveGrowth();
+    gsheet.hidden = true; renderGrowth();
+  };
+
   /* ---------- 設定ダイアログ ---------- */
   const sheet = $("sheet");
   function openSheet() { $("feedUrl").value = ls.get(LS_URL) || ""; $("setMsg").textContent = ""; $("setMsg").className = "msg"; sheet.hidden = false; setTimeout(() => $("feedUrl").focus(), 50); }
@@ -573,6 +794,8 @@ button.primary { color: var(--accent-ink); }
   const shifts = [[0, 0], [2, 1], [-1, 2], [1, -2], [-2, -1]]; let si = 0;
   setInterval(() => { si = (si + 1) % shifts.length; $("wrap").style.transform = `translate(${shifts[si][0]}px, ${shifts[si][1]}px)`; }, 5 * MIN);
   setInterval(render, 15000);
+  renderGrowth();
+  setInterval(renderGrowth, 10 * MIN);
 
   /* ---------- 起動 ---------- */
   try {
