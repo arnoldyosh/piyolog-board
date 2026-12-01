@@ -11,22 +11,28 @@
 <meta name="referrer" content="no-referrer">
 <title>菜奈ちゃんのきろく</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
-/* Layout: 夜の常時表示向け。上段=時計と経過時間タイル、中段=今日の合計、下段=タイムラインと直近の記録 */
+/* Layout: はちみつ色のポップな常時表示。上段=名前とくま・時計、中段=ミルク/うんちの大きなステッカー、下段=合計・タイムライン・直近の記録
+   昼（7〜19時）はクリーム地、夜はココア地に自動で切り替え */
 :root {
-  --bg: #11151d; --panel: #1a2030; --line: #2a3246; --fg: #ece8dc; --muted: #8e95a6;
-  --accent: #f2c14e;
-  --feed: #eba15a; --sleep: #7f95e0; --pee: #62b9cc; --poop: #b8915e; --other: #a58fc9;
-  --ok: #7cc49a; --warn: #f0b24a; --crit: #ef6f61;
+  --bg: #2a1f18; --bg-dot: #36291f; --panel: #3a2c22; --line: #574233; --fg: #fff3dc; --muted: #c9b39a;
+  --accent: #ffc23d; --accent-ink: #3a2400; --shadow: #1a120c;
+  --feed: #7cc6f2; --feed-soft: #34495a; --poop: #d39a5c; --poop-soft: #4a3424;
+  --bear: #e7a85a; --bear-ear: #c98a43; --bear-snout: #ffe3b8; --cheek: #ff9a8b;
+  --sleep: #7f95e0; --pee: #62b9cc; --other: #a58fc9;
+  --ok: #8fd6a4; --warn: #ffbe4d; --crit: #ff7a6b;
+  --pop: "Mochiy Pop One", "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif;
   --display: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
-  --body: "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", system-ui, sans-serif;
+  --body: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", system-ui, sans-serif;
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --bg: #f6f4ee; --panel: #ffffff; --line: #e2ddd0; --fg: #2a2b31; --muted: #747886;
-  --accent: #c98a0c; --feed: #c66f1f; --sleep: #4d63b8; --pee: #2b8aa0; --poop: #8a6236; --other: #7a5fa8;
-  --ok: #2f8a57; --warn: #b9780b; --crit: #c8402f; color-scheme: light; }
+  --bg: #fff6df; --bg-dot: #ffe9b0; --panel: #ffffff; --line: #f1d9a6; --fg: #4a3320; --muted: #a07f5c;
+  --accent: #ffb20f; --accent-ink: #3a2400; --shadow: #f0cf86;
+  --feed: #3a9fe0; --feed-soft: #e3f3fd; --poop: #a8692f; --poop-soft: #f8ead9;
+  --bear: #e7a85a; --bear-ear: #c98a43; --bear-snout: #fff1d6; --cheek: #ff9a8b;
+  --ok: #3fae6a; --warn: #f39a12; --crit: #e5533f; color-scheme: light; }
 
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
@@ -124,14 +130,89 @@ label.chk { font-size: 14px; display: flex; gap: 8px; align-items: center; color
   .tot { padding: 10px 12px; } .tot .v { font-size: 22px; }
   .hdr-right { align-items: flex-start; } .tools { justify-content: flex-start; }
 }
-@media (prefers-reduced-motion: reduce) { .wrap { transition: none; } }
+/* ---------- ポップな見た目 ---------- */
+body { background-color: var(--bg);
+  background-image: radial-gradient(var(--bg-dot) 2.2px, transparent 2.6px);
+  background-size: 28px 28px; }
+.title-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.bear { width: clamp(52px, 6vw, 72px); height: auto; flex: none; animation: bob 4s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes bob { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.name { font-family: var(--pop); font-weight: 400; font-size: clamp(24px, 3.2vw, 38px); color: var(--fg); margin: 0;
+  background: linear-gradient(transparent 62%, color-mix(in srgb, var(--accent) 55%, transparent) 62%); padding: 0 4px; }
+.clock { font-family: var(--pop); font-weight: 400; color: var(--fg); }
+button { border-width: 2px; border-color: var(--line); font-weight: 700; box-shadow: 0 3px 0 var(--shadow); }
+button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
+button.primary { color: var(--accent-ink); }
+.banner { border-width: 2px; border-radius: 18px; }
+
+.tile { border: 3px solid var(--c); border-radius: 30px; box-shadow: 0 7px 0 var(--shadow);
+  background: linear-gradient(160deg, var(--soft) 0%, var(--panel) 60%); padding: 20px 24px 22px; }
+.tile::before { display: none; }
+.tile .lbl { font-size: 19px; font-weight: 700; color: var(--fg); align-items: center; }
+.tile .lbl .ttl { display: flex; align-items: center; gap: 10px; }
+.tile .ico { width: 44px; height: 44px; flex: none; }
+.tile .big { font-family: var(--pop); font-weight: 400; color: var(--c); }
+.tile .big small { color: var(--muted); font-family: var(--display); font-weight: 700; }
+.tile .sub { font-size: 16px; }
+.tile .deco { position: absolute; right: -14px; bottom: -18px; width: 120px; height: 120px; opacity: .14; pointer-events: none; }
+.pill { font-size: 14px; padding: 4px 12px; color: #fff; }
+.pill.none { color: var(--muted); }
+
+.totals { border: 3px solid var(--line); border-radius: 26px; box-shadow: 0 5px 0 var(--shadow); overflow: hidden; }
+.tot { border-left: 3px dashed var(--line); }
+.tot .v { font-family: var(--pop); font-weight: 400; }
+.tot:nth-child(1) .v, .tot:nth-child(2) .v { color: var(--feed); }
+.tot:nth-child(3) .v { color: var(--poop); }
+.sec-title { font-weight: 700; color: var(--muted); }
+.card { border: 3px solid var(--line); border-radius: 26px; box-shadow: 0 5px 0 var(--shadow); }
+.track { border-radius: 14px; }
+.track .mk.feed { width: 6px; border-radius: 3px; height: 18px; }
+.track .mk.poop { width: 10px; height: 10px; border-radius: 50%; bottom: 5px; }
+.recent .dot { width: 12px; height: 12px; }
+.sheet .box { border: 3px solid var(--line); border-radius: 26px; }
+.sheet h2 { font-family: var(--pop); font-weight: 400; }
+
+@media (prefers-reduced-motion: reduce) { .wrap { transition: none; } .bear { animation: none; } }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- 哺乳びん -->
+    <symbol id="i-bottle" viewBox="0 0 48 48">
+      <path d="M20 4 h8 a3 3 0 0 1 3 3 v3 h-14 v-3 a3 3 0 0 1 3 -3z" fill="#ffb3a7"/>
+      <rect x="14" y="10" width="20" height="5" rx="2.5" fill="#ffd36b"/>
+      <path d="M15 15 h18 v24 a6 6 0 0 1 -6 6 h-6 a6 6 0 0 1 -6 -6z" fill="#ffffff" stroke="#7cc6f2" stroke-width="2.5"/>
+      <path d="M16.5 27 h15 v12 a4.5 4.5 0 0 1 -4.5 4.5 h-6 a4.5 4.5 0 0 1 -4.5 -4.5z" fill="#bfe6fb"/>
+      <path d="M19 21 h4 M19 26 h4 M19 31 h4" stroke="#7cc6f2" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <!-- うんち -->
+    <symbol id="i-poop" viewBox="0 0 48 48">
+      <path d="M24 5 c3 3 7 4 7 8 c0 1 -.3 2 -1 2.6 c4.5 .6 8 3.5 8 7.4 c0 1.3 -.4 2.4 -1 3.3 c3.8 1 6.5 4 6.5 7.7 c0 5 -5 8.5 -12 8.5 h-15 c-7 0 -12 -3.5 -12 -8.5 c0 -3.7 2.7 -6.7 6.5 -7.7 c-.6 -.9 -1 -2 -1 -3.3 c0 -3.9 3.5 -6.8 8 -7.4 c-.7 -.6 -1 -1.6 -1 -2.6 c0 -3 3 -3.5 3 -8z" fill="#c98a4b"/>
+      <circle cx="18.5" cy="30" r="2.6" fill="#3a2414"/><circle cx="29.5" cy="30" r="2.6" fill="#3a2414"/>
+      <circle cx="19.3" cy="29.2" r=".9" fill="#fff"/><circle cx="30.3" cy="29.2" r=".9" fill="#fff"/>
+      <path d="M20 35 q4 3.5 8 0" stroke="#3a2414" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="14" cy="34" rx="3" ry="2" fill="#ff9a8b" opacity=".75"/><ellipse cx="34" cy="34" rx="3" ry="2" fill="#ff9a8b" opacity=".75"/>
+    </symbol>
+  </defs>
+</svg>
 <div class="wrap" id="wrap">
   <header>
     <div>
-      <h1 class="name">菜奈ちゃんのきろく</h1>
+      <div class="title-row">
+        <svg class="bear" viewBox="0 0 100 92" aria-hidden="true">
+          <circle cx="20" cy="22" r="15" fill="var(--bear-ear)"/><circle cx="20" cy="22" r="8" fill="var(--bear-snout)"/>
+          <circle cx="80" cy="22" r="15" fill="var(--bear-ear)"/><circle cx="80" cy="22" r="8" fill="var(--bear-snout)"/>
+          <ellipse cx="50" cy="52" rx="40" ry="37" fill="var(--bear)"/>
+          <ellipse cx="50" cy="64" rx="17" ry="13" fill="var(--bear-snout)"/>
+          <circle cx="35" cy="48" r="4.5" fill="#3a2414"/><circle cx="65" cy="48" r="4.5" fill="#3a2414"/>
+          <circle cx="36.5" cy="46.5" r="1.4" fill="#fff"/><circle cx="66.5" cy="46.5" r="1.4" fill="#fff"/>
+          <ellipse cx="50" cy="59" rx="5.5" ry="4" fill="#3a2414"/>
+          <path d="M44 67 q6 5 12 0" stroke="#3a2414" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <ellipse cx="24" cy="62" rx="6" ry="4" fill="var(--cheek)" opacity=".7"/><ellipse cx="76" cy="62" rx="6" ry="4" fill="var(--cheek)" opacity=".7"/>
+        </svg>
+        <h1 class="name">菜奈ちゃんのきろく</h1>
+      </div>
       <div class="clock num" id="clock">--:--</div>
       <div class="date" id="date"></div>
     </div>
@@ -148,13 +229,15 @@ label.chk { font-size: 14px; display: flex; gap: 8px; align-items: center; color
   <div class="banner" id="banner" hidden></div>
 
   <section class="tiles" aria-label="最後の記録からの経過時間">
-    <div class="tile" style="--c: var(--feed)">
-      <div class="lbl"><span>最後のミルク</span><span class="pill none" id="feedPill">—</span></div>
+    <div class="tile" style="--c: var(--feed); --soft: var(--feed-soft)">
+      <svg class="deco" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-bottle"/></svg>
+      <div class="lbl"><span class="ttl"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-bottle"/></svg>最後のミルク</span><span class="pill none" id="feedPill">—</span></div>
       <div class="big num" id="feedAgo">—</div>
       <div class="sub" id="feedSub"></div>
     </div>
-    <div class="tile" style="--c: var(--poop)">
-      <div class="lbl"><span>最後のうんち</span><span class="pill none" id="poopPill">—</span></div>
+    <div class="tile" style="--c: var(--poop); --soft: var(--poop-soft)">
+      <svg class="deco" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-poop"/></svg>
+      <div class="lbl"><span class="ttl"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-poop"/></svg>最後のうんち</span><span class="pill none" id="poopPill">—</span></div>
       <div class="big num" id="poopAgo">—</div>
       <div class="sub" id="poopSub"></div>
     </div>
@@ -460,10 +543,18 @@ label.chk { font-size: 14px; display: flex; gap: 8px; align-items: center; color
   $("btnForget").onclick = () => { ls.del(LS_URL); ls.del(LS_CACHE); $("feedUrl").value = ""; sheet.hidden = true; hideBanner(); refresh(); };
 
   /* ---------- テーマ・画面オン・焼き付き対策 ---------- */
-  function applyTheme(t) { document.documentElement.dataset.theme = t; $("btnTheme").textContent = t === "light" ? "暗く" : "明るく";
-    document.querySelector('meta[name="theme-color"]').content = t === "light" ? "#f6f4ee" : "#11151d"; }
-  applyTheme(ls.get(LS_THEME) === "light" ? "light" : "dark");
-  $("btnTheme").onclick = () => { const t = document.documentElement.dataset.theme === "light" ? "dark" : "light"; ls.set(LS_THEME, t); applyTheme(t); };
+  // 表示モード：auto（7〜19時は明るく、それ以外は暗く）/ light / dark
+  let themePref = ["auto", "light", "dark"].includes(ls.get(LS_THEME)) ? ls.get(LS_THEME) : "auto";
+  function applyTheme() {
+    const h = new Date().getHours();
+    const t = themePref === "auto" ? (h >= 7 && h < 19 ? "light" : "dark") : themePref;
+    if (document.documentElement.dataset.theme !== t) document.documentElement.dataset.theme = t;
+    $("btnTheme").textContent = { auto: "表示: 自動", light: "表示: 昼", dark: "表示: 夜" }[themePref];
+    document.querySelector('meta[name="theme-color"]').content = t === "light" ? "#fff6df" : "#2a1f18";
+  }
+  applyTheme();
+  setInterval(applyTheme, MIN);
+  $("btnTheme").onclick = () => { themePref = { auto: "light", light: "dark", dark: "auto" }[themePref]; ls.set(LS_THEME, themePref); applyTheme(); };
 
   let lock = null;
   async function wake() {
