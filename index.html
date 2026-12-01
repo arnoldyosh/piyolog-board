@@ -11,26 +11,26 @@
 <meta name="referrer" content="no-referrer">
 <title>菜奈ちゃんのきろく</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yusei+Magic&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
 /* Layout: はちみつ色のポップな常時表示。上段=名前とくま・時計、中段=ミルク/うんちの大きなステッカー、下段=合計・タイムライン・直近の記録
    昼（7〜19時）はクリーム地、夜はココア地に自動で切り替え */
 :root {
-  --bg: #2a1f18; --bg-dot: #36291f; --panel: #3a2c22; --line: #574233; --fg: #fff3dc; --muted: #c9b39a;
-  --accent: #ffc23d; --accent-ink: #3a2400; --shadow: #1a120c;
-  --feed: #7cc6f2; --feed-soft: #34495a; --poop: #d39a5c; --poop-soft: #4a3424;
+  --bg: #2b2410; --bg-dot: #3a3115; --panel: #3a3118; --line: #5a4c22; --ink: #ffd84d; --fg: #fff4c7; --muted: #d9c48a;
+  --accent: #ffd84d; --accent-ink: #2b2410; --shadow: #14100a;
+  --feed: #8ccbff; --feed-soft: #2b3a46; --poop: #f0b070; --poop-soft: #4a3a1c;
   --bear: #e7a85a; --bear-ear: #c98a43; --bear-snout: #ffe3b8; --cheek: #ff9a8b;
   --sleep: #7f95e0; --pee: #62b9cc; --other: #a58fc9;
   --ok: #8fd6a4; --warn: #ffbe4d; --crit: #ff7a6b;
-  --pop: "Mochiy Pop One", "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif;
+  --pop: "Yusei Magic", "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif;
   --display: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
   --body: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", system-ui, sans-serif;
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --bg: #fff6df; --bg-dot: #ffe9b0; --panel: #ffffff; --line: #f1d9a6; --fg: #4a3320; --muted: #a07f5c;
-  --accent: #ffb20f; --accent-ink: #3a2400; --shadow: #f0cf86;
-  --feed: #3a9fe0; --feed-soft: #e3f3fd; --poop: #a8692f; --poop-soft: #f8ead9;
+  --bg: #ffe14f; --bg-dot: #ffd21a; --panel: #fffdf2; --line: #eedc9c; --ink: #2b2118; --fg: #2b2118; --muted: #7a6440;
+  --accent: #ff8f3f; --accent-ink: #2b2118; --shadow: #2b2118;
+  --feed: #2f86d6; --feed-soft: #e5f2ff; --poop: #9a5b26; --poop-soft: #fbeedd;
   --bear: #e7a85a; --bear-ear: #c98a43; --bear-snout: #fff1d6; --cheek: #ff9a8b;
   --ok: #3fae6a; --warn: #f39a12; --crit: #e5533f; color-scheme: light; }
 
@@ -197,7 +197,48 @@ button.primary { color: var(--accent-ink); }
 .glist button { padding: 4px 10px; font-size: 13px; box-shadow: none; }
 @media (max-width: 700px) { .growth-charts { grid-template-columns: minmax(0, 1fr); } .form-grid.three { grid-template-columns: minmax(0, 1fr); } }
 
-@media (prefers-reduced-motion: reduce) { .wrap { transition: none; } .bear { animation: none; } }
+/* ---------- 黄色ポップ・手書き風 ---------- */
+body { background-image:
+  radial-gradient(var(--bg-dot) 3px, transparent 3.5px),
+  radial-gradient(var(--bg-dot) 2px, transparent 2.5px);
+  background-size: 46px 46px, 46px 46px; background-position: 0 0, 23px 23px; }
+.doodles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.doodles svg { position: absolute; width: 34px; height: 34px; opacity: .35; }
+.wrap { position: relative; z-index: 1; }
+.name { font-family: var(--pop); font-size: clamp(28px, 3.6vw, 44px);
+  background: linear-gradient(transparent 58%, color-mix(in srgb, var(--accent) 70%, transparent) 58%); }
+.clock { font-family: var(--pop); }
+.bear { width: clamp(64px, 7vw, 88px); }
+.hand { border: 3px solid var(--ink); border-radius: 26px 34px 22px 38px / 34px 22px 38px 26px; box-shadow: 5px 6px 0 var(--shadow); }
+button { border: 2.5px solid var(--ink); box-shadow: 3px 3px 0 var(--shadow); border-radius: 18px 22px 16px 24px / 22px 16px 24px 18px; font-family: var(--body); }
+button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow); }
+.banner { border: 2.5px dashed var(--ink); background: var(--panel); }
+.tile { border: 3px solid var(--ink); box-shadow: 6px 7px 0 var(--shadow); overflow: visible;
+  border-radius: 30px 40px 26px 44px / 40px 26px 44px 30px; background: var(--soft); }
+.tiles .tile:nth-child(1) { transform: rotate(-.7deg); }
+.tiles .tile:nth-child(2) { transform: rotate(.7deg); }
+.tile .deco { display: none; }
+.tile .lbl { font-family: var(--pop); font-weight: 400; font-size: 21px; }
+.tile .big { font-family: var(--pop); }
+.pill { border: 2px solid var(--ink); font-family: var(--body); }
+.totals, .card { border: 3px solid var(--ink); box-shadow: 5px 6px 0 var(--shadow); border-radius: 26px 34px 22px 38px / 34px 22px 38px 26px; overflow: visible; position: relative; }
+.tot { border-left: 2.5px dashed var(--line); }
+.tot .lbl, .sec-title { font-family: var(--pop); font-weight: 400; font-size: 15px; color: var(--fg); }
+.track { border: 2px solid var(--line); }
+.sheet .box { border: 3px solid var(--ink); box-shadow: 6px 7px 0 var(--shadow); }
+/* 動物たち */
+.critter { position: absolute; width: 84px; height: 84px; pointer-events: none; z-index: 2; transform-origin: 50% 100%; animation: peek 6s ease-in-out infinite; }
+.critter.c-cat { top: -58px; right: 120px; }
+.critter.c-rabbit { top: -64px; right: 120px; animation-delay: -2s; }
+.critter.c-chick { top: -50px; right: 24px; width: 70px; height: 70px; animation-delay: -1s; }
+.critter.c-elephant { top: -58px; right: 210px; animation-delay: -3s; }
+.critter.c-bear2 { top: -54px; left: 160px; width: 72px; height: 72px; animation-delay: -4s; }
+@keyframes peek { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-2px); } }
+.growth { margin-top: 30px; }
+.bottom { margin-top: 30px; }
+.tiles { margin-top: 44px; }
+
+@media (prefers-reduced-motion: reduce) { .wrap { transition: none; } .bear, .critter { animation: none; } }
 </style>
 </head>
 <body>
@@ -219,23 +260,91 @@ button.primary { color: var(--accent-ink); }
       <path d="M20 35 q4 3.5 8 0" stroke="#3a2414" stroke-width="2" fill="none" stroke-linecap="round"/>
       <ellipse cx="14" cy="34" rx="3" ry="2" fill="#ff9a8b" opacity=".75"/><ellipse cx="34" cy="34" rx="3" ry="2" fill="#ff9a8b" opacity=".75"/>
     </symbol>
+    <!-- 手書き風のゆらぎ -->
+    <filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- くま -->
+    <symbol id="a-bear" viewBox="0 0 100 100">
+      <g filter="url(#rough)" stroke="#2b2118" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="24" cy="27" r="14" fill="#d9a066"/><circle cx="24" cy="27" r="6.5" fill="#f6d3a8" stroke-width="2.5"/>
+        <circle cx="76" cy="27" r="14" fill="#d9a066"/><circle cx="76" cy="27" r="6.5" fill="#f6d3a8" stroke-width="2.5"/>
+        <ellipse cx="50" cy="57" rx="36" ry="33" fill="#d9a066"/>
+        <ellipse cx="50" cy="69" rx="15" ry="11" fill="#f6e0bd"/>
+        <circle cx="37" cy="52" r="2.8" fill="#2b2118"/><circle cx="63" cy="52" r="2.8" fill="#2b2118"/>
+        <ellipse cx="50" cy="64" rx="4.6" ry="3.2" fill="#2b2118"/>
+        <path d="M44 72 q6 5 12 0" fill="none"/>
+        <ellipse cx="27" cy="64" rx="6" ry="4" fill="#ff9f8f" stroke="none" opacity=".8"/><ellipse cx="73" cy="64" rx="6" ry="4" fill="#ff9f8f" stroke="none" opacity=".8"/>
+      </g>
+    </symbol>
+    <!-- うさぎ -->
+    <symbol id="a-rabbit" viewBox="0 0 100 100">
+      <g filter="url(#rough)" stroke="#2b2118" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="36" cy="27" rx="9" ry="23" fill="#ffffff" transform="rotate(-10 36 27)"/><ellipse cx="36" cy="28" rx="3.5" ry="15" fill="#ffc2cc" stroke="none" transform="rotate(-10 36 28)"/>
+        <ellipse cx="64" cy="27" rx="9" ry="23" fill="#ffffff" transform="rotate(10 64 27)"/><ellipse cx="64" cy="28" rx="3.5" ry="15" fill="#ffc2cc" stroke="none" transform="rotate(10 64 28)"/>
+        <ellipse cx="50" cy="66" rx="32" ry="27" fill="#ffffff"/>
+        <circle cx="39" cy="62" r="2.8" fill="#2b2118"/><circle cx="61" cy="62" r="2.8" fill="#2b2118"/>
+        <path d="M47 69 l3 3 l3 -3 z" fill="#ff8fa3" stroke-width="2"/>
+        <path d="M50 72 v3 M50 75 q-4 3 -7 0 M50 75 q4 3 7 0" fill="none" stroke-width="2.6"/>
+        <ellipse cx="30" cy="71" rx="5.5" ry="3.6" fill="#ff9fb0" stroke="none" opacity=".8"/><ellipse cx="70" cy="71" rx="5.5" ry="3.6" fill="#ff9fb0" stroke="none" opacity=".8"/>
+      </g>
+    </symbol>
+    <!-- ねこ -->
+    <symbol id="a-cat" viewBox="0 0 100 100">
+      <g filter="url(#rough)" stroke="#2b2118" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 46 L26 14 L46 32 Z" fill="#f4b860"/><path d="M80 46 L74 14 L54 32 Z" fill="#f4b860"/>
+        <ellipse cx="50" cy="60" rx="35" ry="30" fill="#f4b860"/>
+        <path d="M44 33 l2 8 M50 32 v9 M56 33 l-2 8" fill="none" stroke-width="2.8"/>
+        <path d="M33 58 q4 -4 8 0 M59 58 q4 -4 8 0" fill="none" stroke-width="3"/>
+        <path d="M47 65 l3 3 l3 -3 z" fill="#ff8fa3" stroke-width="2"/>
+        <path d="M44 71 q3 3 6 0 q3 3 6 0" fill="none" stroke-width="2.6"/>
+        <path d="M14 62 h16 M15 70 l15 -3 M86 62 h-16 M85 70 l-15 -3" fill="none" stroke-width="2.4"/>
+      </g>
+    </symbol>
+    <!-- ひよこ -->
+    <symbol id="a-chick" viewBox="0 0 100 100">
+      <g filter="url(#rough)" stroke="#2b2118" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M44 28 q1 -11 6 -3 q4 -9 7 2" fill="none"/>
+        <circle cx="50" cy="58" r="31" fill="#ffe14d"/>
+        <path d="M76 58 q12 0 8 13 q-7 -1 -11 -6" fill="#ffcc1a"/>
+        <circle cx="40" cy="53" r="2.8" fill="#2b2118"/><circle cx="60" cy="53" r="2.8" fill="#2b2118"/>
+        <path d="M45 60 l5 6 l5 -6 z" fill="#ff9a3c" stroke-width="2.6"/>
+        <ellipse cx="32" cy="63" rx="5" ry="3.4" fill="#ff9f8f" stroke="none" opacity=".8"/><ellipse cx="68" cy="63" rx="5" ry="3.4" fill="#ff9f8f" stroke="none" opacity=".8"/>
+        <path d="M42 89 v6 M38 95 h8 M58 89 v6 M54 95 h8" fill="none" stroke="#e07a1f" stroke-width="3"/>
+      </g>
+    </symbol>
+    <!-- ぞう -->
+    <symbol id="a-elephant" viewBox="0 0 100 100">
+      <g filter="url(#rough)" stroke="#2b2118" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="21" cy="50" rx="17" ry="23" fill="#a9c7e8"/><ellipse cx="22" cy="51" rx="9" ry="14" fill="#f7c6cf" stroke="none"/>
+        <ellipse cx="79" cy="50" rx="17" ry="23" fill="#a9c7e8"/><ellipse cx="78" cy="51" rx="9" ry="14" fill="#f7c6cf" stroke="none"/>
+        <ellipse cx="50" cy="48" rx="27" ry="27" fill="#bcd5ef"/>
+        <path d="M43 62 q-2 22 12 28 q6 2 6 -3 q-9 -6 -6 -25" fill="#bcd5ef"/>
+        <circle cx="40" cy="44" r="2.8" fill="#2b2118"/><circle cx="60" cy="44" r="2.8" fill="#2b2118"/>
+        <ellipse cx="33" cy="56" rx="5" ry="3.4" fill="#ff9f8f" stroke="none" opacity=".8"/><ellipse cx="67" cy="56" rx="5" ry="3.4" fill="#ff9f8f" stroke="none" opacity=".8"/>
+      </g>
+    </symbol>
+    <!-- らくがき -->
+    <symbol id="d-star" viewBox="0 0 40 40"><path filter="url(#rough)" d="M20 4 l4.5 10 l11 1.2 l-8.2 7.4 l2.4 10.8 l-9.7 -5.6 l-9.7 5.6 l2.4 -10.8 l-8.2 -7.4 l11 -1.2 z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></symbol>
+    <symbol id="d-heart" viewBox="0 0 40 40"><path filter="url(#rough)" d="M20 33 c-12 -8 -15 -14 -15 -19 c0 -5 4 -8 8 -8 c3 0 5.5 2 7 4.5 c1.5 -2.5 4 -4.5 7 -4.5 c4 0 8 3 8 8 c0 5 -3 11 -15 19 z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></symbol>
+    <symbol id="d-swirl" viewBox="0 0 40 40"><path filter="url(#rough)" d="M20 20 m-2 0 a2 2 0 1 1 4 0 a5 5 0 1 1 -9 -2 a9 9 0 1 1 15 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
+<div class="doodles" aria-hidden="true" style="color: var(--ink)">
+  <svg style="left:4%; top:22%"><use href="#d-star"/></svg>
+  <svg style="left:46%; top:6%; width:26px; height:26px"><use href="#d-heart"/></svg>
+  <svg style="right:6%; top:30%"><use href="#d-swirl"/></svg>
+  <svg style="left:2%; top:62%; width:28px; height:28px"><use href="#d-heart"/></svg>
+  <svg style="right:3%; top:74%"><use href="#d-star"/></svg>
+  <svg style="left:52%; top:92%; width:26px; height:26px"><use href="#d-swirl"/></svg>
+  <svg style="left:30%; top:48%; width:22px; height:22px"><use href="#d-star"/></svg>
+</div>
 <div class="wrap" id="wrap">
   <header>
     <div>
       <div class="title-row">
-        <svg class="bear" viewBox="0 0 100 92" aria-hidden="true">
-          <circle cx="20" cy="22" r="15" fill="var(--bear-ear)"/><circle cx="20" cy="22" r="8" fill="var(--bear-snout)"/>
-          <circle cx="80" cy="22" r="15" fill="var(--bear-ear)"/><circle cx="80" cy="22" r="8" fill="var(--bear-snout)"/>
-          <ellipse cx="50" cy="52" rx="40" ry="37" fill="var(--bear)"/>
-          <ellipse cx="50" cy="64" rx="17" ry="13" fill="var(--bear-snout)"/>
-          <circle cx="35" cy="48" r="4.5" fill="#3a2414"/><circle cx="65" cy="48" r="4.5" fill="#3a2414"/>
-          <circle cx="36.5" cy="46.5" r="1.4" fill="#fff"/><circle cx="66.5" cy="46.5" r="1.4" fill="#fff"/>
-          <ellipse cx="50" cy="59" rx="5.5" ry="4" fill="#3a2414"/>
-          <path d="M44 67 q6 5 12 0" stroke="#3a2414" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-          <ellipse cx="24" cy="62" rx="6" ry="4" fill="var(--cheek)" opacity=".7"/><ellipse cx="76" cy="62" rx="6" ry="4" fill="var(--cheek)" opacity=".7"/>
-        </svg>
+        <svg class="bear" viewBox="0 0 100 100" aria-hidden="true"><use href="#a-bear"/></svg>
         <h1 class="name">菜奈ちゃんのきろく</h1>
       </div>
       <div class="clock num" id="clock">--:--</div>
@@ -255,12 +364,14 @@ button.primary { color: var(--accent-ink); }
 
   <section class="tiles" aria-label="最後の記録からの経過時間">
     <div class="tile" style="--c: var(--feed); --soft: var(--feed-soft)">
+      <svg class="critter c-cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#a-cat"/></svg>
       <svg class="deco" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-bottle"/></svg>
       <div class="lbl"><span class="ttl"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-bottle"/></svg>最後のミルク</span><span class="pill none" id="feedPill">—</span></div>
       <div class="big num" id="feedAgo">—</div>
       <div class="sub" id="feedSub"></div>
     </div>
     <div class="tile" style="--c: var(--poop); --soft: var(--poop-soft)">
+      <svg class="critter c-rabbit" viewBox="0 0 100 100" aria-hidden="true"><use href="#a-rabbit"/></svg>
       <svg class="deco" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-poop"/></svg>
       <div class="lbl"><span class="ttl"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-poop"/></svg>最後のうんち</span><span class="pill none" id="poopPill">—</span></div>
       <div class="big num" id="poopAgo">—</div>
@@ -275,6 +386,7 @@ button.primary { color: var(--accent-ink); }
 
   <section class="bottom">
     <div class="card">
+      <svg class="critter c-chick" viewBox="0 0 100 100" aria-hidden="true"><use href="#a-chick"/></svg>
       <h2 class="sec-title">タイムライン</h2>
       <div id="timeline"></div>
       <div class="axis" id="axis"></div>
@@ -291,6 +403,8 @@ button.primary { color: var(--accent-ink); }
   </section>
 
   <section class="card growth" aria-labelledby="growthTitle">
+    <svg class="critter c-elephant" viewBox="0 0 100 100" aria-hidden="true"><use href="#a-elephant"/></svg>
+    <svg class="critter c-bear2" viewBox="0 0 100 100" aria-hidden="true"><use href="#a-bear"/></svg>
     <div class="growth-head">
       <h2 class="sec-title" id="growthTitle">成長曲線 <span id="growthAge" class="age"></span></h2>
       <button type="button" id="btnGrowth">身長・体重を記録</button>
@@ -771,7 +885,7 @@ button.primary { color: var(--accent-ink); }
     const t = themePref === "auto" ? (h >= 7 && h < 19 ? "light" : "dark") : themePref;
     if (document.documentElement.dataset.theme !== t) document.documentElement.dataset.theme = t;
     $("btnTheme").textContent = { auto: "表示: 自動", light: "表示: 昼", dark: "表示: 夜" }[themePref];
-    document.querySelector('meta[name="theme-color"]').content = t === "light" ? "#fff6df" : "#2a1f18";
+    document.querySelector('meta[name="theme-color"]').content = t === "light" ? "#ffe14f" : "#2b2410";
   }
   applyTheme();
   setInterval(applyTheme, MIN);
