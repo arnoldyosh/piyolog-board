@@ -6,10 +6,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ぴよボード">
+<meta name="apple-mobile-web-app-title" content="菜奈ちゃんのきろく">
 <meta name="theme-color" content="#11151d">
 <meta name="referrer" content="no-referrer">
-<title>ぴよログ ボード</title>
+<title>菜奈ちゃんのきろく</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
 <style>
@@ -39,6 +39,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--body); font-s
 .num { font-variant-numeric: tabular-nums; }
 
 header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.name { font-family: var(--display); font-weight: 700; font-size: clamp(22px, 2.6vw, 30px); color: var(--accent); margin: 0 0 10px; letter-spacing: .02em; }
 .clock { font-family: var(--display); font-weight: 700; font-size: clamp(56px, 9vw, 104px); line-height: .9; }
 .date { color: var(--muted); font-size: 17px; margin-top: 8px; }
 .hdr-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
@@ -54,17 +55,20 @@ button:disabled { opacity: .5; }
 .banner { background: color-mix(in srgb, var(--accent) 16%, var(--panel)); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 12px; padding: 10px 14px; font-size: 14px; line-height: 1.6; }
 .banner.err { background: color-mix(in srgb, var(--crit) 14%, var(--panel)); border-color: color-mix(in srgb, var(--crit) 45%, transparent); }
 
-.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px 18px 22px; display: grid; gap: 6px; align-content: start; position: relative; overflow: hidden; }
 .tile::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--c, var(--muted)); }
 .tile .lbl { font-size: 14px; color: var(--muted); letter-spacing: .04em; display: flex; justify-content: space-between; gap: 8px; }
-.tile .big { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 4.2vw, 50px); line-height: 1.05; }
+.tile { padding: 20px 22px 22px 26px; }
+.tile .lbl { font-size: 17px; }
+.tile .big { font-family: var(--display); font-weight: 700; font-size: clamp(44px, 7vw, 84px); line-height: 1.05; }
+.tile .sub { font-size: 16px; }
 .tile .big small { font-size: .45em; font-weight: 500; margin-left: 2px; color: var(--muted); }
 .tile .sub { font-size: 14px; color: var(--muted); min-height: 1.4em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pill { font-size: 12px; border-radius: 999px; padding: 2px 9px; font-weight: 700; color: var(--bg); background: var(--ok); white-space: nowrap; }
 .pill.warn { background: var(--warn); } .pill.crit { background: var(--crit); } .pill.none { background: var(--line); color: var(--muted); }
 
-.totals { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; }
+.totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; }
 .tot { padding: 12px 16px; border-left: 1px solid var(--line); display: grid; gap: 2px; }
 .tot:first-child { border-left: 0; }
 .tot .lbl { font-size: 13px; color: var(--muted); }
@@ -113,14 +117,11 @@ input[type=url] { width: 100%; background: var(--bg); color: var(--fg); border: 
 label.chk { font-size: 14px; display: flex; gap: 8px; align-items: center; color: var(--muted); }
 
 @media (max-width: 900px) {
-  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .totals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .tot:nth-child(4) { border-left: 0; } .tot:nth-child(n+4) { border-top: 1px solid var(--line); }
   .bottom { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 480px) {
-  .totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tot:nth-child(odd) { border-left: 0; } .tot:nth-child(4) { border-left: 1px solid var(--line); } .tot:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .tiles { grid-template-columns: minmax(0, 1fr); }
+  .tot { padding: 10px 12px; } .tot .v { font-size: 22px; }
   .hdr-right { align-items: flex-start; } .tools { justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) { .wrap { transition: none; } }
@@ -130,6 +131,7 @@ label.chk { font-size: 14px; display: flex; gap: 8px; align-items: center; color
 <div class="wrap" id="wrap">
   <header>
     <div>
+      <h1 class="name">菜奈ちゃんのきろく</h1>
       <div class="clock num" id="clock">--:--</div>
       <div class="date" id="date"></div>
     </div>
@@ -147,19 +149,9 @@ label.chk { font-size: 14px; display: flex; gap: 8px; align-items: center; color
 
   <section class="tiles" aria-label="最後の記録からの経過時間">
     <div class="tile" style="--c: var(--feed)">
-      <div class="lbl"><span>最後の授乳</span><span class="pill none" id="feedPill">—</span></div>
+      <div class="lbl"><span>最後のミルク</span><span class="pill none" id="feedPill">—</span></div>
       <div class="big num" id="feedAgo">—</div>
       <div class="sub" id="feedSub"></div>
-    </div>
-    <div class="tile" style="--c: var(--sleep)">
-      <div class="lbl"><span id="sleepLbl">ねんね</span><span class="pill none" id="sleepPill">—</span></div>
-      <div class="big num" id="sleepAgo">—</div>
-      <div class="sub" id="sleepSub"></div>
-    </div>
-    <div class="tile" style="--c: var(--pee)">
-      <div class="lbl"><span>最後のおしっこ</span><span class="pill none" id="peePill">—</span></div>
-      <div class="big num" id="peeAgo">—</div>
-      <div class="sub" id="peeSub"></div>
     </div>
     <div class="tile" style="--c: var(--poop)">
       <div class="lbl"><span>最後のうんち</span><span class="pill none" id="poopPill">—</span></div>
@@ -179,9 +171,7 @@ label.chk { font-size: 14px; display: flex; gap: 8px; align-items: center; color
       <div id="timeline"></div>
       <div class="axis" id="axis"></div>
       <div class="legend">
-        <span><i style="background: var(--sleep)"></i>睡眠</span>
-        <span><i style="background: var(--feed)"></i>授乳・ミルク</span>
-        <span><i style="background: var(--pee)"></i>おしっこ</span>
+        <span><i style="background: var(--feed)"></i>ミルク</span>
         <span><i style="background: var(--poop)"></i>うんち</span>
         <span><i style="background: var(--accent)"></i>いま</span>
       </div>
@@ -273,7 +263,9 @@ label.chk { font-size: 14px; display: flex; gap: 8px; align-items: center; color
     for (const r of json.records) {
       if (!r || typeof r.datetime !== "string" || typeof r.type !== "string") continue;
       const t = Date.parse(r.datetime); if (!isFinite(t)) continue;
-      recs.push({ t, ...describe(r) });
+      const d = describe(r);
+      if (d.k !== "feed" && d.k !== "poop") continue; // ミルクとうんちだけ表示
+      recs.push({ t, ...d });
     }
     recs.sort((a, b) => a.t - b.t);
     const from = Date.parse(json.range && json.range.from), gen = Date.parse(json.generated_at);
@@ -285,13 +277,10 @@ label.chk { font-size: 14px; display: flex; gap: 8px; align-items: center; color
     const now = Date.now(), m = MIN, recs = [];
     const iso = (ago) => new Date(now - ago * m).toISOString();
     const add = (ago, type, extra) => recs.push({ event_id: "s" + recs.length, datetime: iso(ago), type, ...(extra || {}) });
-    for (let h = 23; h > 1; h -= 3) h % 2 ? add(h * 60 + 15, "Formula", { value: { value: 120, unit: "ml" } }) : add(h * 60 + 15, "BreastFeeding", { leftTime: 600, rightTime: 480, last: "right" });
+    for (let h = 23; h > 1; h -= 3) add(h * 60 + 15, "Formula", { value: { value: h % 2 ? 120 : 100, unit: "ml" } });
     add(100, "Formula", { value: { value: 140, unit: "ml" } });
-    for (let h = 22; h > 0; h -= 4) add(h * 60 + 40, "Pee");
-    add(75, "Pee"); add(310, "Poop", { details: { amount: "normal", color: "yellow" } });
-    [[21.5, 19], [16.5, 14.8], [12.5, 10], [6.2, 2.5]].forEach(([s, w]) => { add(s * 60, "Sleep"); add(w * 60, "WakeUp"); });
-    add(48, "Sleep");
-    add(8 * 60, "Temperature", { value: { value: 36.8, unit: "celsius" } });
+    add(310, "Poop", { details: { amount: "normal", color: "yellow" } });
+    add(19 * 60, "Poop");
     recs.sort((a, b) => a.datetime < b.datetime ? -1 : 1);
     return { schema_version: 1, generated_at: iso(0), range: { from: iso(24 * 60), to: iso(0) }, records: recs };
   }
@@ -396,28 +385,15 @@ label.chk { font-size: 14px; display: flex; gap: 8px; align-items: center; color
     if (mode === "sample" && $("banner").hidden) showBanner("サンプルの記録を表示しています。右上の「フィードURL」から、ぴよログのデータフィードURLを設定してください。", false);
 
     tile("feed", last((r) => r.k === "feed", now), now, 3 * HOUR, 4 * HOUR, "そろそろ", "4時間以上");
-    tile("pee", last((r) => r.k === "pee", now), now, 4 * HOUR, 0, "4時間以上");
     tile("poop", last((r) => r.k === "poop", now), now, 48 * HOUR, 0, "2日以上");
-
-    const sw = last((r) => r.k === "sleep" || r.k === "wake", now);
-    if (sw) {
-      const asleep = sw.k === "sleep";
-      $("sleepLbl").textContent = asleep ? "ねんね中" : "起きてから";
-      $("sleepAgo").innerHTML = durHTML(now - sw.t);
-      $("sleepSub").textContent = `${dayLabel(sw.t)}${hhmm(sw.t)} に${asleep ? "寝た" : "起きた"}`;
-      pill($("sleepPill"), asleep ? "ok" : "none", asleep ? "すやすや" : "おきてる");
-    } else { $("sleepLbl").textContent = "ねんね"; $("sleepAgo").textContent = "—"; $("sleepSub").textContent = "期間内に記録なし"; pill($("sleepPill"), "none", "—"); }
 
     // きょうの合計
     const d0 = startOfDay(now);
     const today = recs().filter((r) => r.t >= d0 && r.t <= now);
     const feeds = today.filter((r) => r.k === "feed");
     const milk = feeds.reduce((s, r) => s + r.ml, 0);
-    const breastMin = Math.round(feeds.reduce((s, r) => s + r.breastSec, 0) / 60);
-    const sleepMs = sleepSpans(d0, now, now).reduce((s, [a, b]) => s + (b - a), 0);
     const partial = data && data.from > d0;
-    const totals = [["授乳回数", feeds.length, "回"], ["ミルク", milk, "ml"], ["母乳", breastMin, "分"], ["睡眠", null, durText(sleepMs)],
-      ["おしっこ", today.filter((r) => r.k === "pee").length, "回"], ["うんち", today.filter((r) => r.k === "poop").length, "回"]];
+    const totals = [["ミルク回数", feeds.length, "回"], ["ミルク合計", milk, "ml"], ["うんち", today.filter((r) => r.k === "poop").length, "回"]];
     const tEl = $("totals"); tEl.textContent = "";
     for (const [lbl, v, unit] of totals) {
       const div = document.createElement("div"); div.className = "tot";
@@ -437,7 +413,6 @@ label.chk { font-size: 14px; display: flex; gap: 8px; align-items: center; color
       const pct = (t) => ((t - start) / DAY * 100).toFixed(3) + "%";
       for (const [a, b] of [[0, 6], [19, 24]]) { const n = document.createElement("div"); n.className = "night"; n.style.left = (a / 24 * 100) + "%"; n.style.width = ((b - a) / 24 * 100) + "%"; tr.appendChild(n); }
       if (data && data.from > start) { const nd2 = document.createElement("div"); nd2.className = "nodata"; nd2.style.width = pct(Math.min(data.from, end)); nd2.title = "フィードの期間外"; tr.appendChild(nd2); }
-      for (const [a, b] of sleepSpans(start, Math.min(end, now), now)) { const s = document.createElement("div"); s.className = "sl"; s.style.left = pct(a); s.style.width = `calc(${pct(b)} - ${pct(a)})`; tr.appendChild(s); }
       for (const r of recs()) {
         if (r.t < start || r.t >= end || r.t > now || !(r.k === "feed" || r.k === "pee" || r.k === "poop")) continue;
         const m = document.createElement("div"); m.className = "mk " + r.k; m.style.left = pct(r.t); m.title = `${hhmm(r.t)} ${r.x}`; tr.appendChild(m);
